@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сахаф — книжная лавка</title>
+<meta name="description" content="Сахаф — небольшая книжная лавка в Москве: исламская мысль, история Кавказа, экспериментальная проза. Доставка по России.">
+<!-- Карточка ссылки (Telegram, WhatsApp, VK). При переезде на свой домен поменяйте адреса в og:image и og:url. Пробная версия: robots noindex. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Сахаф">
+<meta property="og:title" content="Сахаф — книги, которых нет на каждой полке">
+<meta property="og:description" content="Исламская мысль, история Кавказа, экспериментальная проза. Москва, доставка по России.">
+<meta property="og:image" content="https://turelat.github.io/sahhaf/og.jpg">
+<meta property="og:url" content="https://turelat.github.io/sahhaf/">
+<meta name="robots" content="noindex">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1B2A22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B2A22'/%3E%3Cpath d='M14 20c8-3 14-2 18 2 4-4 10-5 18-2v26c-8-3-14-2-18 2-4-4-10-5-18-2z' fill='none' stroke='%23E9D9A6' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 22v26' stroke='%23E9D9A6' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* Сахаф · «Полка»: стена в полумраке, лампа следует за курсором, одна дубовая полка с 3D-книгами */
+:root{
+  --wall:#C9CCBD; --ink:#18201C; --ink-soft:#46524B;
+  --oak:#B07E4A; --oak-dark:#6E4A28; --accent:#1B2A22; --gold:#B88A3B; --paper:#F4EFE3;
+  --display:'El Messiri', Georgia, 'Times New Roman', serif;
+  --body:'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mx:62vw; --my:18vh;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));position:relative;z-index:1}
+.inner{max-width:1180px;margin:0 auto}
+
+/* лампа: тёплое пятно света за курсором + мягкая тень по краям */
+.lamp{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle 240px at var(--mx) var(--my), rgba(255,242,212,.42), rgba(255,238,200,.12) 55%, rgba(255,236,196,0) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(40,44,36,.22) 100%);
+  transition:background-position .2s}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* шапка */
+.top{padding-block:20px}
+.top .inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark svg{width:42px;height:42px;flex:none}
+.mark b{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1}
+.mark small{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+.nav{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:15px}
+.nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;font:600 15px var(--body);text-decoration:none;border:0;cursor:pointer;transition:transform .2s, background .2s, box-shadow .2s;color:inherit;background:none}
+.btn:hover{transform:translateY(-2px)}
+.btn-ink{background:var(--accent);color:#F4EFE3}
+.btn-line{box-shadow:inset 0 0 0 1.5px currentColor}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* герой */
+.hero{padding-block:24px 0}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,6.4vw,84px);line-height:1.02;margin:10px 0 14px;max-width:15ch;text-wrap:balance;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{max-width:54ch;font-size:18px;color:var(--ink-soft);margin:0}
+.trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--ink-soft)}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust b{color:var(--ink)}
+.trust .st{color:#E0A100;letter-spacing:1px}
+
+/* полка */
+.scene{margin-top:28px;position:relative}
+.shelf{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,4.4vw,70px);perspective:1600px;padding:70px 8px 8px;min-height:360px}
+.slot{appearance:none;background:none;border:0;padding:0;cursor:pointer;position:relative;color:inherit;
+  animation:arrive .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 120ms + 150ms)}
+.slot .book{transform:rotateY(32deg) rotateX(2deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.slot:hover .book,.slot:focus-visible .book{transform:rotateY(6deg) rotateX(4deg) translateY(-18px) translateZ(40px)}
+.slot::after{content:"";position:absolute;left:4%;right:-6%;bottom:-8px;height:18px;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(40,26,10,.5), transparent);transition:transform .7s, opacity .7s}
+.slot:hover::after{transform:scaleX(.8);opacity:.55}
+.slot .label{position:absolute;left:50%;top:calc(100% + 38px);transform:translate(-50%,-6px);text-align:center;font-size:13px;color:var(--ink-soft);opacity:0;transition:.4s;pointer-events:none;white-space:nowrap}
+.slot .label b{display:block;font:600 16px var(--display);color:var(--ink)}
+.slot:hover .label,.slot:focus-visible .label{opacity:1;transform:translate(-50%,0)}
+.badges{position:absolute;left:-6px;top:-40px;display:flex;flex-wrap:wrap;gap:5px;z-index:3;pointer-events:none;max-width:200px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.slot:hover .badges{transform:translateY(-14px)}
+.bd{font:600 11px/1 var(--body);padding:6px 8px;border-radius:999px;background:#F4EFE3;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap;letter-spacing:.02em}
+.bd.age{background:#B3261E;color:#fff}
+.bd.sale{background:var(--accent);color:#F4EFE3}
+.bd.hot{background:#E9C46A;color:#2B1E00}
+@keyframes arrive{from{opacity:0;transform:translateY(60px) rotate(-4deg)}to{opacity:1;transform:none}}
+/* полка: парящая доска из светлого дуба — верхняя плоскость, торец и мягкая тень на стене */
+.shelf{position:relative;z-index:2}
+.plank{position:relative;z-index:1;max-width:1080px;margin:-16px auto 0;height:40px}
+.plank .pl-top,.plank .pl-front{position:absolute;left:0;right:0}
+.plank .pl-top{top:0;height:20px;clip-path:polygon(1.6% 0,98.4% 0,100% 100%,0 100%);
+  background:var(--grain) 0 0/900px 100%, linear-gradient(180deg,#B89268,#D6B990 70%,#E2C9A2)}
+.plank .pl-front{top:20px;height:18px;border-radius:0 0 3px 3px;
+  background:var(--grain) 120px 0/900px 100%, linear-gradient(180deg,#C29B6C 0,#A97F52 30%,#8E653D 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,210,.55), 0 2px 0 rgba(60,38,18,.35), 0 22px 26px -12px rgba(40,26,10,.45), 0 50px 60px -30px rgba(40,26,10,.35)}
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='40' preserveAspectRatio='none'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.32' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .7 -.18'/%3E%3C/filter%3E%3Crect width='900' height='40' filter='url(%23g)'/%3E%3C/svg%3E")}
+.hint{text-align:center;color:var(--ink-soft);font-size:14px;margin:64px 0 0;display:flex;justify-content:center;gap:8px;align-items:center}
+
+/* 3D-книга */
+.book{--w:160px;--h:236px;--d:30px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d}
+.f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.b-back{inset:0;transform:translateZ(calc(var(--d) / -2)) rotateY(180deg);background:var(--spine);border-radius:2px 4px 4px 2px}
+.b-spine{top:0;left:calc(var(--d) / -2);width:var(--d);height:100%;transform:rotateY(-90deg);background:var(--spine);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:inset 6px 0 10px rgba(0,0,0,.25), inset -4px 0 8px rgba(255,255,255,.12)}
+.b-spine span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 calc(var(--d) * .36)/1 var(--body);letter-spacing:.06em;color:var(--spine-ink);white-space:nowrap;text-transform:uppercase}
+.b-edge{top:1.2%;height:97.6%;left:calc(var(--w) - var(--d) / 2 - 3px);width:var(--d);transform:rotateY(90deg);
+  background:repeating-linear-gradient(90deg,#F1EBDC 0 1.5px,#D8CFBC 1.5px 2.5px);box-shadow:inset 0 0 8px rgba(0,0,0,.18)}
+.b-top,.b-bot{left:0;width:calc(var(--w) - 3px);height:var(--d);background:repeating-linear-gradient(0deg,#F1EBDC 0 1.5px,#D8CFBC 1.5px 2.5px)}
+.b-top{top:calc(var(--d) / -2);transform:rotateX(90deg)}
+.b-bot{top:calc(var(--h) - var(--d) / 2);transform:rotateX(-90deg)}
+.b-page{top:1.2%;bottom:1.2%;left:0;right:3px;transform:translateZ(calc(var(--d) / 2 - 1px));background:var(--paper);
+  box-shadow:inset 10px 0 18px -8px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12%;gap:6%;color:#2A2620}
+.b-page .tp-author{font:500 calc(var(--w) * .052) var(--body);letter-spacing:.14em;text-transform:uppercase;color:#6B6456}
+.b-page .tp-title{font:600 calc(var(--w) * .1)/1.1 var(--display)}
+.b-page .tp-orn{width:30%;height:auto;color:#9C8A64}
+.b-page .tp-foot{font:400 calc(var(--w) * .045) var(--body);color:#8A8272;letter-spacing:.08em}
+.b-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;
+  transform:translateZ(calc(var(--d) / 2)) rotateY(var(--open, 0deg));transition:transform 1.2s cubic-bezier(.6,.02,.2,1)}
+.b-front{inset:0;overflow:hidden;border-radius:1px 3px 3px 1px;box-shadow:inset 4px 0 6px -2px rgba(0,0,0,.35);background:var(--spine)}
+.b-front svg,.b-front img{display:block;width:100%;height:100%;object-fit:cover}
+/* блик от лампы: --sx двигается вместе с курсором */
+.b-front::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at var(--sx,40%) var(--sy,30%), rgba(255,246,222,.30), rgba(255,246,222,0) 70%),
+    linear-gradient(90deg,rgba(0,0,0,.14) 0,transparent 12%,transparent 85%,rgba(0,0,0,.10))}
+.b-front .age-mark{position:absolute;right:6%;top:4%;font:700 calc(var(--w) * .07)/1 var(--body);color:#fff;background:#B3261E;border-radius:3px;padding:3px 4px}
+.b-inside{inset:0;transform:rotateY(180deg);background-color:var(--spine);
+  background-image:radial-gradient(circle at 50% 50%, rgba(255,255,255,.14) 0 2px, transparent 2.5px);background-size:16px 16px;
+  box-shadow:inset -10px 0 16px -6px rgba(0,0,0,.4)}
+
+/* читальня */
+.room{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow-y:auto;--bw:clamp(150px, 23vw, 280px);
+  padding:max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(90px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.stage .lf,.stage .b-page{visibility:hidden}
+.room.opened .stage .lf,.room.opened .stage .b-page,.room.closing .stage .lf,.room.closing .stage .b-page{visibility:visible}
+/* закрытие: подписи гаснут сразу, книга быстрее закрывается и улетает на полку */
+.room.closing,.room.flying{pointer-events:none}
+.room.closing .info,.room.flying .info,.room.closing .turnhint,.room.flying .turnhint,.room.closing .strip,.room.flying .strip,.room.closing .close,.room.flying .close{opacity:0!important;transition:opacity .22s!important}
+.room.closing .lf{transition:transform .75s cubic-bezier(.5,0,.25,1)}
+.room.closing .b-cover{transition:transform .75s cubic-bezier(.5,0,.25,1)}
+.room.closing .stage .book{transition:transform .75s cubic-bezier(.5,0,.25,1)}
+.room.flying .room-bg{transition:opacity .6s ease .05s}
+.close{transition:opacity .3s}
+.room-bg{position:fixed;inset:0;background:var(--tone, #1B2620);opacity:0;transition:opacity .5s}
+.room-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle 280px at var(--mx) var(--my), rgba(255,240,205,.09), transparent 100%)}
+.room.show .room-bg{opacity:.97}
+.room-inner{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,72px);flex-wrap:wrap;width:100%;max-width:1180px;color:var(--tone-ink,#fff)}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;max-width:100%}
+.stage{perspective:2000px;width:calc(var(--bw) * 2);max-width:100%;display:flex;justify-content:center;padding-block:20px 26px;position:relative;user-select:none;-webkit-user-select:none}
+.room.opened .stage{cursor:pointer}
+.stage .book{--w:var(--bw);--h:calc(var(--bw) * 1.45);--d:calc(var(--bw) * .14);
+  transform:rotateY(30deg) rotateX(10deg) translateY(40px) scale(.8);opacity:0;
+  transition:transform .9s cubic-bezier(.33,0,.2,1), opacity .45s}
+.room.show .stage .book{opacity:1;transform:rotateY(0deg) rotateX(8deg)}
+.room.opened .stage .book{transform:translateX(calc(var(--bw) / 2)) rotateX(8deg)}
+.room.opened .b-cover{--open:-176deg}
+/* листаемые страницы внутри открытой книги */
+.lf{position:absolute;top:1.2%;bottom:1.2%;left:0;right:3px;transform-origin:left center;transform-style:preserve-3d;
+  transform:translateZ(var(--z)) rotateY(var(--r,0deg));transition:transform .85s cubic-bezier(.45,.05,.25,1)}
+.pg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);color:#2A2620;overflow:hidden;
+  padding:11% 10% 13%;display:flex;flex-direction:column;gap:5%;font:400 calc(var(--w) * .047)/1.45 var(--body)}
+.pg.fr{box-shadow:inset 12px 0 18px -10px rgba(0,0,0,.28)}
+.pg.bk{transform:rotateY(180deg);box-shadow:inset -12px 0 18px -10px rgba(0,0,0,.28)}
+.pg .k{font:600 calc(var(--w) * .038) var(--body);letter-spacing:.14em;text-transform:uppercase;color:#9C8A64}
+.pg h5{font:600 calc(var(--w) * .085)/1.05 var(--display);margin:0}
+.pg p{margin:0}
+.pg ul,.pg ol{margin:0;padding-left:1.2em;display:grid;gap:.45em}
+.pg dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.4em 1em}
+.pg dt{color:#8A8272}.pg dd{margin:0}
+.pg .n{position:absolute;bottom:5%;font-size:calc(var(--w) * .035);color:#A49A86}
+.pg.fr .n{right:9%}.pg.bk .n{left:9%}
+.pg.ph{padding:9% 9% 13%;justify-content:center}
+.pg.ph img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pg.ph span{font-size:calc(var(--w) * .04);color:#6B6456;text-align:center}
+.pg.cn{align-items:center;justify-content:center;text-align:center}
+.pg .orn{width:34%;color:#9C8A64}
+.pg button{font:600 calc(var(--w) * .045) var(--body);border:0;border-radius:999px;padding:.7em 1.2em;background:#1B2A22;color:#F4EFE3;cursor:pointer}
+.turnhint{display:flex;align-items:center;justify-content:center;gap:14px;opacity:0;transition:opacity .5s 1.2s;height:36px}
+.tdots{display:flex;gap:7px;align-items:center}
+.tdots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3;transition:opacity .3s, transform .3s}
+.tdots i.on{opacity:1;transform:scale(1.3)}
+.room.opened .turnhint{opacity:.8}
+.turnhint button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;cursor:pointer;display:grid;place-items:center}
+.turnhint button:hover{background:rgba(255,255,255,.26)}
+.turnhint button:disabled{opacity:.3;cursor:default}
+/* лента живых фото под книгой */
+.strip{display:flex;gap:10px;align-items:center;justify-content:center;height:96px;opacity:0;transform:translateY(8px);transition:opacity .6s 1.3s, transform .6s 1.3s;max-width:100%;overflow-x:auto;padding:6px 2px}
+.room.opened .strip{opacity:1;transform:none}
+.strip .sl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-right:4px;white-space:nowrap}
+.strip button{flex:none;width:76px;height:76px;border-radius:10px;border:0;padding:0;overflow:hidden;cursor:zoom-in;box-shadow:0 8px 18px rgba(0,0,0,.35);transition:transform .25s;background:#222}
+.strip button:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip .none{font-size:13px;opacity:.7}
+.info{max-width:440px;min-width:0;opacity:0;transform:translateY(16px);transition:opacity .6s .5s, transform .6s .5s}
+.room.opened .info{opacity:1;transform:none}
+.info .eyebrow{color:inherit;opacity:.7}
+.info h2{font-family:var(--display);font-weight:600;font-size:clamp(34px,4.4vw,54px);line-height:1.02;margin:10px 0 6px;text-wrap:balance}
+.info .author{font-size:17px;opacity:.85;margin:0 0 16px}
+.info .badges{position:static;margin:0 0 16px;max-width:none}
+.info .bd.sale{background:var(--tone-accent);color:var(--tone)}
+.info p.blurb{margin:0 0 20px;font-size:16px;line-height:1.6;opacity:.92}
+.price{font:600 30px var(--display);margin-bottom:18px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.price small{font:500 13px var(--body);opacity:.75}
+.price s{font:400 17px var(--body);opacity:.55}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.room .btn-ink{background:var(--tone-accent,#fff);color:var(--tone,#111)}
+.room .btn-line{color:var(--tone-ink,#fff)}
+.room .btn.in-cart{box-shadow:inset 0 0 0 1.5px currentColor;background:rgba(255,255,255,.12);color:var(--tone-ink,#fff)}
+.link{background:none;border:0;padding:0;font:500 14px var(--body);color:inherit;opacity:.8;text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin-top:16px;display:inline-flex;gap:8px;align-items:center}
+.link:hover{opacity:1}
+.close{position:fixed;top:max(18px, calc(env(safe-area-inset-top, 0px) + 12px));right:max(18px, calc(env(safe-area-inset-right, 0px) + 12px));z-index:2;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,255,255,.14);color:var(--tone-ink,#fff);display:grid;place-items:center}
+.close:hover{background:rgba(255,255,255,.26)}
+.note{font-size:12px;opacity:.65;margin-top:12px}
+
+/* заглянуть внутрь */
+.room,.peek,.cartbar,.drawer .ci .th,.shelf{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.info p,.info h2{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+.peek-view{cursor:zoom-out}
+.peek-view img,.peek-view .pnav{cursor:default}
+.peek{position:fixed;inset:0;z-index:80;background:rgba(12,14,12,.94);color:#F4EFE3;display:flex;flex-direction:column;
+  padding:max(18px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  opacity:0;transition:opacity .35s}
+.peek.show{opacity:1}
+.peek-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-right:60px;min-height:48px}
+.peek-head b{font:600 22px var(--display)}
+.peek-head span{font-size:13px;opacity:.6}
+.peek .close{background:rgba(255,255,255,.12);color:#fff}
+.peek-view{flex:1;display:flex;align-items:center;justify-content:center;perspective:2000px;min-height:0;position:relative}
+.leaf{max-width:min(92vw,980px);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;transform-origin:left center;animation:turn .6s cubic-bezier(.3,.7,.2,1)}
+.leaf.back{animation-name:turnBack;transform-origin:right center}
+@keyframes turn{from{opacity:0;transform:rotateY(-35deg) translateX(40px)}to{opacity:1;transform:none}}
+@keyframes turnBack{from{opacity:0;transform:rotateY(35deg) translateX(-40px)}to{opacity:1;transform:none}}
+.leaf img{max-width:100%;max-height:calc(100vh - 210px);border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.5);display:block}
+.leaf .cov{width:min(56vh,340px);aspect-ratio:300/440;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.leaf .cov svg{width:100%;height:100%;display:block}
+.leaf figcaption{font-size:14px;opacity:.75}
+.sheet{background:var(--paper);color:#2A2620;width:min(92vw,560px);max-height:calc(100vh - 200px);overflow:auto;border-radius:4px;padding:clamp(28px,5vw,56px);
+  box-shadow:0 30px 60px rgba(0,0,0,.5), inset 14px 0 24px -16px rgba(0,0,0,.35)}
+.sheet .eyebrow{color:#8A7A55}
+.sheet h4{font:600 clamp(28px,4vw,40px)/1.05 var(--display);margin:8px 0 18px}
+.sheet p{margin:0 0 16px;line-height:1.65}
+.sheet ul{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:10px}
+.sheet li{padding-left:22px;position:relative}
+.sheet li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;transform:rotate(45deg);border:1.5px solid var(--gold)}
+.sheet .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px;font-size:14px}
+.sheet dt{color:#8A8272}.sheet dd{margin:0}
+.sheet .toc{margin:8px 0 18px;padding-left:22px;display:grid;gap:4px;font-size:15px}
+.sheet .toc li{padding:0}.sheet .toc li::before{display:none}
+.sheet .soon{font-size:13px;color:#8A8272;border-top:1px solid #DDD3BD;padding-top:14px}
+.pnav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:2}
+.pnav:hover{background:rgba(255,255,255,.24)}
+.pnav:disabled{opacity:.25;cursor:default}
+.pnav.prev{left:0}.pnav.next{right:0}
+.dots{display:flex;justify-content:center;gap:8px;padding-top:14px}
+.dots button{width:44px;height:58px;border-radius:4px;border:2px solid transparent;padding:0;overflow:hidden;cursor:pointer;background:#333;opacity:.55}
+.dots button[aria-current="true"]{border-color:#F4EFE3;opacity:1}
+.dots img,.dots svg{width:100%;height:100%;object-fit:cover;display:block}
+.dots .t{font:600 10px var(--body);color:#F4EFE3;display:grid;place-items:center;height:100%;background:#2E3530}
+
+/* проверка возраста */
+.gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(14,18,15,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gate-card{background:#F4EFE3;color:var(--ink);border-radius:20px;max-width:420px;width:100%;padding:32px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.4);animation:pop .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.gate-card .big{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#B3261E;color:#fff;font:700 24px var(--body);margin-bottom:14px}
+.gate-card h3{font:600 28px/1.1 var(--display);margin:0 0 10px}
+.gate-card p{margin:0 0 22px;color:var(--ink-soft);font-size:15px}
+.gate-card .actions{justify-content:center}
+.gate-card small{display:block;margin-top:16px;color:var(--ink-soft);font-size:12px}
+
+/* корзина */
+.cartbar{position:fixed;left:50%;bottom:max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px));transform:translate(-50%,140%);z-index:60;
+  display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:999px;background:var(--accent);color:#F4EFE3;box-shadow:0 18px 40px rgba(0,0,0,.35);
+  transition:transform .5s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 24px)}
+.cartbar.on{transform:translate(-50%,0)}
+.cartbar .sum{font-size:15px;white-space:nowrap}
+.cartbar .sum b{font-family:var(--display);font-size:19px;margin-left:4px}
+.cartbar .btn{background:#F4EFE3;color:var(--accent);min-height:42px}
+.cartbar.bump{animation:bump .45s}
+@keyframes bump{40%{transform:translate(-50%,0) scale(1.06)}}
+.drawer{position:fixed;inset:0;z-index:65;display:flex;justify-content:flex-end;background:rgba(14,18,15,.5);opacity:0;transition:opacity .3s}
+.drawer.show{opacity:1}
+.drawer-panel{width:min(440px,100vw);height:100%;background:#F4EFE3;color:var(--ink);display:flex;flex-direction:column;padding:28px 24px max(24px, env(safe-area-inset-bottom, 0px));transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.drawer.show .drawer-panel{transform:none}
+.drawer h3{font:600 30px var(--display);margin:0 0 18px}
+.drawer .close{position:absolute;background:rgba(0,0,0,.06);color:var(--ink)}
+.ci{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #DDD3BD}
+.ci .th{width:54px;height:78px;border-radius:2px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.18)}
+.ci .th img,.ci .th svg{width:100%;height:100%;object-fit:cover;display:block}
+.ci b{font:600 18px/1.15 var(--display);display:block}
+.ci span{font-size:13px;color:var(--ink-soft)}
+.ci .rm{background:none;border:0;cursor:pointer;color:var(--ink-soft);font-size:13px;text-decoration:underline;padding:8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 6px;font-size:15px}
+.total b{font:600 28px var(--display)}
+.drawer .btn-ink{width:100%;margin-top:14px;min-height:52px}
+.drawer .small{font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+.empty{color:var(--ink-soft);margin:0}
+
+.toast{position:fixed;left:50%;top:max(18px, env(safe-area-inset-top, 0px));transform:translate(-50%,-160%);z-index:100;background:var(--ink);color:#F4EFE3;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .4s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+
+/* секции */
+.section{padding-block:clamp(72px,9vw,120px) 0}
+h3.sec{font-family:var(--display);font-weight:600;font-size:clamp(30px,3.6vw,44px);margin:0 0 28px;line-height:1.05}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:28px}
+.sec-head h3.sec{margin:0}
+.score{display:flex;align-items:center;gap:14px}
+.score b{font:600 48px/1 var(--display)}
+.score .st{color:#E0A100;font-size:18px;letter-spacing:2px}
+.score small{display:block;color:var(--ink-soft);font-size:13px}
+.reviews{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,320px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin}
+.rv{scroll-snap-align:start;background:rgba(255,255,255,.5);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.rv .who{display:flex;align-items:center;gap:12px}
+.rv .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--body);color:#fff;flex:none}
+.rv .who b{display:block;font-size:15px}
+.rv .who span{font-size:12px;color:var(--ink-soft)}
+.rv .st{color:#E0A100;letter-spacing:1px;font-size:14px}
+.rv .bk{font-size:13px;color:var(--ink-soft)}
+.rv p{margin:0;font-size:15px;line-height:1.55}
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.why div{border-top:1.5px solid var(--ink);padding-top:16px}
+.why b{font:600 20px/1.2 var(--display);display:block;margin-bottom:6px}
+.why p{margin:0;color:var(--ink-soft);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{background:rgba(255,255,255,.42);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:8px}
+.step b{font-family:var(--display);font-size:22px}
+.step .n{font:600 13px var(--body);color:var(--gold);letter-spacing:.12em}
+.step p{margin:0;color:var(--ink-soft)}
+.contacts{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--accent);color:#EEF0E8;border-radius:20px;padding:36px clamp(22px,4vw,48px)}
+.contacts h3{font-family:var(--display);font-size:clamp(26px,3vw,36px);margin:0 0 6px;font-weight:600}
+.contacts p{margin:0;opacity:.75}
+.contacts .btn-ink{background:#EEF0E8;color:var(--accent)}
+.contacts .btn-line{color:#EEF0E8}
+footer{padding-block:36px 110px;color:var(--ink-soft);font-size:13px}
+footer .inner{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+
+@media (max-width:860px){ .why{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){
+  /* телефон: две полки по две книги, у каждой ячейки свой кусок доски — вместе они сливаются в одну полку */
+  .shelf{display:grid;grid-template-columns:1fr 1fr;column-gap:0;row-gap:104px;padding:58px 0 0;min-height:0}
+  .slot{display:flex;justify-content:center;width:100%}
+  .slot::before{content:"";position:absolute;left:0;right:0;bottom:-24px;height:24px;z-index:-1;
+    background:var(--grain) 0 0/600px 100%, linear-gradient(180deg,#C9A273 0,#DDC39C 42%,#B88D5E 44%,#A97F52 70%,#8E653D 100%);
+    box-shadow:0 18px 22px -12px rgba(40,26,10,.45)}
+  .slot:nth-child(odd)::before{border-radius:3px 0 0 3px}
+  .slot:nth-child(even)::before{border-radius:0 3px 3px 0}
+  .slot::after{left:22%;right:18%}
+  .badges{left:50%;transform:translateX(-50%);top:-36px;justify-content:center;width:max-content;max-width:180px}
+  .slot:hover .badges{transform:translateX(-50%)}
+  .slot .label{top:calc(100% + 32px);white-space:normal;width:92%;font-size:12px;line-height:1.25}
+  .slot .label b{font-size:14px;line-height:1.15;margin-bottom:2px}
+  .shelf{row-gap:128px}
+  .plank{display:none}
+  .hint{margin-top:78px}
+  .book{--w:124px;--h:184px;--d:24px}
+  .slot .label{opacity:1;transform:translate(-50%,0)}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .room-inner{flex-direction:column}
+  .stage{padding-block:8px 16px}
+  .room{--bw:min(46vw,210px);padding-top:max(70px, calc(env(safe-area-inset-top, 0px) + 64px))}
+  .room-inner{gap:18px}
+  .info .badges{left:auto;transform:none!important;width:auto;max-width:none;justify-content:flex-start}
+  .strip{height:84px}
+  .strip button{width:62px;height:62px}
+  .nav a:not(.btn){display:none}
+  .pnav{top:auto;bottom:90px}
+}
+@media (max-width:480px){ .why{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="lamp" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top wrap">
+  <div class="inner">
+    <a class="mark" href="#" aria-label="Сахаф, на главную">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1B2A22"/><path d="M14 20c8-3 14-2 18 2 4-4 10-5 18-2v26c-8-3-14-2-18 2-4-4-10-5-18-2z" fill="none" stroke="#E9D9A6" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 22v26" stroke="#E9D9A6" stroke-width="2.6"/><circle cx="32" cy="13" r="2.4" fill="#E9D9A6"/></svg>
+      <span><b>Сахаф</b><small>книжная лавка · Москва</small></span>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#shelf">Книги</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#how">Как купить</a>
+      <a class="btn btn-ink js-tg" href="#contacts" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg>Написать</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <div class="inner">
+    <span class="eyebrow">Москва · доставка по России</span>
+    <h1>Книги, которых <em>нет</em> на каждой полке</h1>
+    <p class="lead">Исламская мысль, история Кавказа, экспериментальная проза. Каждый экземпляр у нас в руках: проверим и упакуем сами.</p>
+    <div class="trust">
+      <span><span class="st">★★★★★</span><b>5,0</b> на Авито · <span class="js-count">55</span> отзывов</span>
+      <span>Авито Доставка и встреча в Москве</span>
+      <span>Отвечаем в Telegram</span>
+    </div>
+  </div>
+  <div class="scene">
+    <div class="shelf" id="shelf" role="list"></div>
+    <div class="plank" aria-hidden="true"><i class="pl-top"></i><i class="pl-front"></i></div>
+    <p class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v2a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2-4a2 2 0 0 1 3-2l2 2"/></svg>Возьмите книгу с полки: она откроется</p>
+  </div>
+</section>
+
+<section class="section wrap" id="reviews">
+  <div class="inner">
+    <div class="sec-head">
+      <h3 class="sec">Что пишут покупатели</h3>
+      <div class="score"><b>5,0</b><div><span class="st">★★★★★</span><small><span class="js-count">55</span> отзывов на Авито</small></div></div>
+    </div>
+    <div class="reviews" id="reviewList"></div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="inner">
+    <h3 class="sec">Почему у нас</h3>
+    <div class="why">
+      <div><b>Книга в руках</b><p>Продаём только то, что лежит у нас. Пришлём живые фото перед покупкой.</p></div>
+      <div><b>Упаковка</b><p>Плёнка и коробка: книга приедет без заломов и мятых углов.</p></div>
+      <div><b>Быстро</b><p>Отправляем в день оплаты или на следующий.</p></div>
+      <div><b>Подскажем</b><p>Расскажем о книге и авторе, поможем выбрать в подарок.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="how">
+  <div class="inner">
+    <h3 class="sec">Как купить</h3>
+    <div class="steps">
+      <div class="step"><span class="n">ШАГ 1</span><b>Соберите заказ</b><p>Откройте книгу на полке и нажмите «В корзину». Можно взять несколько: отправим одним сообщением.</p></div>
+      <div class="step"><span class="n">ШАГ 2</span><b>Напишите в Telegram</b><p>Кнопка «Оформить» откроет чат с готовым текстом заказа. Ответим в течение дня.</p></div>
+      <div class="step"><span class="n">ШАГ 3</span><b>Оплата и получение</b><p>Можно оплатить при получении через Авито Доставку или встретиться в Москве. [Оплата на сайте — позже]</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="contacts">
+  <div class="inner">
+    <div class="contacts">
+      <div>
+        <h3>Спросите про любую книгу</h3>
+        <p>Пишите в Telegram, ответим лично.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ink js-tg" href="#contacts" target="_blank" rel="noopener">Telegram <span class="js-tg-handle"></span></a>
+        <a class="btn btn-line js-wa" href="#contacts" hidden>WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap"><div class="inner">
+  <span>© Сахаф, Москва. «Сахаф» (араб.) — книготорговец и переплётчик.</span>
+  <span>Книги маркированы по возрасту согласно 436-ФЗ. Цены и наличие сверяйте в чате.</span>
+</div></footer>
+
+<!-- корзина -->
+<div class="cartbar" id="cartbar" aria-live="polite">
+  <span class="sum"><span id="cartCount">0 книг</span> · <b id="cartSum">0 ₽</b></span>
+  <button class="btn" id="cartOpen" type="button">Оформить</button>
+</div>
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-panel">
+    <button class="close" id="drawerClose" aria-label="Закрыть корзину" style="top:18px;right:18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3 id="drawerTitle">Ваш заказ</h3>
+    <div id="cartList"></div>
+    <div class="total"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
+    <a class="btn btn-ink" id="cartSend" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg>Отправить заказ в Telegram</a>
+    <p class="small">Откроется чат с готовым списком книг. Текст заказа мы также скопируем: если поле окажется пустым, просто вставьте его.</p>
+  </div>
+</div>
+
+<!-- читальня -->
+<div class="room" id="room" hidden role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <div class="room-bg"></div>
+  <button class="close" id="close" aria-label="Закрыть книгу"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="room-inner">
+    <div class="col">
+      <div class="stage" id="stage"></div>
+      <div class="turnhint"><button type="button" id="pgPrev" aria-label="Предыдущая страница"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tdots" id="pgDots" aria-hidden="true"></span><button type="button" id="pgNext" aria-label="Следующая страница"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="info">
+      <span class="eyebrow" id="roomTag"></span>
+      <h2 id="roomTitle"></h2>
+      <p class="author" id="roomAuthor"></p>
+      <div class="badges" id="roomBadges"></div>
+      <p class="blurb" id="roomBlurb"></p>
+      <div class="price"><span id="roomPrice"></span><s id="roomOld"></s><small id="roomStock"></small></div>
+      <div class="actions">
+        <button class="btn btn-ink" id="roomCart" type="button"></button>
+      </div>
+      <a class="link" id="roomAvito" href="#" target="_blank" rel="noopener">Объявление на Авито</a>
+      <p class="note">Можно оплатить при получении через Авито Доставку. [Оплата на сайте — позже]</p>
+    </aside>
+  </div>
+</div>
+
+<!-- заглянуть внутрь -->
+<div class="peek" id="peek" hidden role="dialog" aria-modal="true" aria-labelledby="peekTitle">
+  <button class="close" id="peekClose" aria-label="Закрыть просмотр"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="peek-head"><b id="peekTitle"></b><span id="peekCount"></span></div>
+  <div class="peek-view" id="peekView">
+    <button class="pnav prev" id="peekPrev" aria-label="Предыдущая страница"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="peekLeaf"></div>
+    <button class="pnav next" id="peekNext" aria-label="Следующая страница"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="dots" id="peekDots"></div>
+</div>
+
+<!-- проверка возраста -->
+<div class="gate" id="gate" hidden role="alertdialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateText">
+  <div class="gate-card">
+    <span class="big">18+</span>
+    <h3 id="gateTitle">Вам уже есть 18 лет?</h3>
+    <p id="gateText">Книга «<span id="gateBook"></span>» предназначена для читателей старше 18 лет. Подтвердите возраст, чтобы открыть её.</p>
+    <div class="actions">
+      <button class="btn btn-ink" id="gateYes" type="button">Да, мне есть 18</button>
+      <button class="btn btn-line" id="gateNo" type="button">Нет</button>
+    </div>
+    <small>Маркировка по Федеральному закону № 436-ФЗ «О защите детей от информации…»</small>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="books.js"></script>
+<script>
+// ——— Контакты ———
+const CONTACTS = { telegram: 'gorodosvoy', whatsapp: '' };
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ru-RU').replace(/ |,/g,' ') + ' ₽';
+const plural = (n,a,b,c) => { const m=n%10, h=n%100; return (m===1&&h!==11)?a:(m>=2&&m<=4&&(h<10||h>=20))?b:c };
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v) }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} } };
+const ORN = '<svg class="tp-orn" viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 10h20M38 10h20"/><path d="M30 3l7 7-7 7-7-7z"/><circle cx="30" cy="10" r="2"/></svg>';
+const coverHTML = b => b.img ? `<img src="${b.img}" alt="Обложка «${b.title}»" draggable="false">` : COVERS[b.id]();
+const badgesHTML = b => (b.badges||[]).map(x=>`<span class="bd ${x.k||''}">${x.t}</span>`).join('');
+
+function makeBook(b){
+  const el=document.createElement('div');
+  el.className='book';
+  el.style.setProperty('--spine',b.spine);
+  el.style.setProperty('--spine-ink',b.spineInk);
+  el.innerHTML=`<div class="f b-back"></div>
+    <div class="f b-spine"><span>${b.title}</span></div>
+    <div class="f b-edge"></div><div class="f b-top"></div><div class="f b-bot"></div>
+    <div class="f b-page"><span class="tp-author">${b.author}</span><span class="tp-title">${b.title}</span>${ORN}<span class="tp-foot">из собрания Сахафа</span></div>
+    <div class="b-cover"><div class="f b-front">${coverHTML(b)}${b.age?`<span class="age-mark">${b.age}</span>`:''}</div><div class="f b-inside"></div></div>`;
+  return el;
+}
+
+// ——— полка ———
+const shelf=$('shelf');
+BOOKS.forEach((b,i)=>{
+  const s=document.createElement('button');
+  s.className='slot'; s.type='button'; s.setAttribute('role','listitem');
+  s.style.setProperty('--i',i);
+  s.setAttribute('aria-label',`${b.title}, ${b.author}, ${b.price}${b.age?', '+b.age:''}. Открыть`);
+  const bd=document.createElement('div'); bd.className='badges'; bd.innerHTML=badgesHTML(b); s.appendChild(bd);
+  const bk=makeBook(b);
+  bk.style.setProperty('--h',`calc(var(--w) * ${1.45*b.h})`);
+  bk.style.setProperty('--d',`calc(var(--w) * ${.17*b.d})`);
+  s.appendChild(bk);
+  const l=document.createElement('span'); l.className='label'; l.innerHTML=`<b>${b.title}</b>${b.price}`; s.appendChild(l);
+  s.addEventListener('click',()=>tryOpen(b,s));
+  shelf.appendChild(s);
+});
+
+// ——— лампа за курсором + блики на обложках ———
+let raf=0, px=innerWidth*.62, py=innerHeight*.18;
+function applyLight(){
+  raf=0;
+  document.documentElement.style.setProperty('--mx',px+'px');
+  document.documentElement.style.setProperty('--my',py+'px');
+  shelf.querySelectorAll('.b-front').forEach(f=>{
+    const r=f.getBoundingClientRect();
+    const tx=(px-r.left)/r.width, ty=(py-r.top)/r.height;
+    f.style.setProperty('--sx',Math.max(-30,Math.min(130,tx*100)).toFixed(0)+'%');
+    f.style.setProperty('--sy',Math.max(-30,Math.min(130,ty*100)).toFixed(0)+'%');
+  });
+}
+const moveLamp=(x,y)=>{px=x;py=y;if(!raf)raf=requestAnimationFrame(applyLight)};
+addEventListener('pointermove',e=>moveLamp(e.clientX,e.clientY),{passive:true});
+addEventListener('scroll',()=>{ if(matchMedia('(hover:none)').matches) moveLamp(innerWidth*.5+Math.sin(scrollY/240)*innerWidth*.3, innerHeight*.3) },{passive:true});
+applyLight();
+
+// ——— отзывы ———
+const AVC=['#2E7D6B','#C0573B','#5A6BB0','#B08A2E','#7A4E8C','#3E7CB1','#8C5A3C','#4F8A3E','#A04668'];
+$('reviewList').innerHTML=REVIEWS.map((r,i)=>`<article class="rv">
+  <div class="who"><span class="av" style="background:${AVC[i%AVC.length]}">${r.name[0]}</span><div><b>${r.name}</b><span>${r.date} · Покупатель</span></div></div>
+  <span class="st" aria-label="5 из 5">★★★★★</span>
+  <span class="bk">${r.book}</span>
+  <p>${r.text}</p></article>`).join('');
+document.querySelectorAll('.js-count').forEach(e=>e.textContent=RATING.count);
+
+// ——— Telegram ———
+const tgUser = CONTACTS.telegram.replace('@','');
+const tgLink = text => `https://t.me/${tgUser}` + (text?`?text=${encodeURIComponent(text)}`:'');
+document.querySelectorAll('.js-tg').forEach(a=>a.href=tgLink(''));
+document.querySelectorAll('.js-tg-handle').forEach(s=>s.textContent='@'+tgUser);
+document.querySelectorAll('.js-wa').forEach(a=>{ if(CONTACTS.whatsapp){a.hidden=false;a.href='https://wa.me/'+CONTACTS.whatsapp.replace(/\D/g,'');a.target='_blank';a.rel='noopener'} });
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),3800) }
+function copy(text){ try{ navigator.clipboard && navigator.clipboard.writeText(text).catch(()=>{}) }catch(e){} }
+function orderText(list){
+  const lines=list.map((b,i)=>`${i+1}. «${b.title}» — ${b.author}, ${b.price}`);
+  const sum=list.reduce((s,b)=>s+b.num,0);
+  return `Здравствуйте! Хочу заказать:\n${lines.join('\n')}\nИтого: ${fmt(sum)}\n\nГород доставки: `;
+}
+
+// ——— корзина ———
+let cart = store.get('sahhaf-cart',[]).filter(id=>BOOKS.some(b=>b.id===id));
+const inCart = id => cart.includes(id);
+function renderCart(){
+  store.set('sahhaf-cart',cart);
+  const list=cart.map(id=>BOOKS.find(b=>b.id===id));
+  const sum=list.reduce((s,b)=>s+b.num,0);
+  $('cartCount').textContent=`${list.length} ${plural(list.length,'книга','книги','книг')}`;
+  $('cartSum').textContent=fmt(sum); $('cartTotal').textContent=fmt(sum);
+  $('cartbar').classList.toggle('on',list.length>0 && $('drawer').hidden);
+  $('cartList').innerHTML = list.length ? list.map(b=>`<div class="ci"><div class="th">${coverHTML(b)}</div><div><b>${b.title}</b><span>${b.author} · ${b.price}</span></div><button class="rm" data-id="${b.id}" type="button">Убрать</button></div>`).join('') : '<p class="empty">Пока пусто. Откройте книгу на полке и нажмите «В корзину».</p>';
+  $('cartSend').href=tgLink(orderText(list));
+  $('cartSend').style.pointerEvents=list.length?'':'none'; $('cartSend').style.opacity=list.length?'':'.4';
+  if(current) syncRoomCart();
+}
+function toggleCart(id){
+  if(inCart(id)) cart=cart.filter(x=>x!==id); else { cart.push(id); const bar=$('cartbar'); bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump') }
+  renderCart();
+}
+$('cartList').addEventListener('click',e=>{ const id=e.target.dataset&&e.target.dataset.id; if(id) toggleCart(id) });
+$('cartOpen').addEventListener('click',openDrawer);
+$('drawerClose').addEventListener('click',closeDrawer);
+$('drawer').addEventListener('click',e=>{ if(e.target.id==='drawer') closeDrawer() });
+$('drawer').addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer() });
+$('cartSend').addEventListener('click',()=>{ const list=cart.map(id=>BOOKS.find(b=>b.id===id)); copy(orderText(list)); toast('Открываем Telegram. Текст заказа скопирован.') });
+function openDrawer(){ $('drawer').hidden=false; $('cartbar').classList.remove('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>$('drawer').classList.add('show'))); $('drawerClose').focus({preventScroll:true}) }
+function closeDrawer(){ $('drawer').classList.remove('show'); setTimeout(()=>{ $('drawer').hidden=true; renderCart(); $('cartOpen').focus({preventScroll:true}) },380) }
+
+// ——— проверка возраста ———
+let pending=null;
+function tryOpen(b,from){
+  if(b.age==='18+' && !store.get('sahhaf-18',false)){
+    pending={b,from}; $('gateBook').textContent=b.title; $('gate').hidden=false; $('gateYes').focus({preventScroll:true}); return;
+  }
+  openRoom(b,from);
+}
+$('gateYes').addEventListener('click',()=>{ store.set('sahhaf-18',true); $('gate').hidden=true; if(pending) openRoom(pending.b,pending.from); pending=null });
+$('gateNo').addEventListener('click',()=>{ $('gate').hidden=true; const f=pending&&pending.from; pending=null; toast('Эта книга доступна только читателям старше 18 лет.'); f&&f.focus({preventScroll:true}) });
+$('gate').addEventListener('keydown',e=>{ if(e.key==='Escape') $('gateNo').click() });
+
+// ——— читальня ———
+const room=$('room'), stage=$('stage');
+let lastFocus=null, timers=[], current=null;
+function syncRoomCart(){
+  const on=inCart(current.id);
+  $('roomCart').textContent = on ? 'В корзине ✓' : `В корзину · ${current.price}`;
+  $('roomCart').classList.toggle('in-cart',on);
+}
+function openRoom(b,from){
+  current=b; lastFocus=from; timers.forEach(clearTimeout); timers=[];
+  stage.innerHTML=''; const bk=makeBook(b); stage.appendChild(bk); buildLeaves(b,bk);
+  $('strip').innerHTML = (b.gallery&&b.gallery.length)
+    ? `<span class="sl">Живые фото</span>` + b.gallery.map((g,i)=>`<button type="button" data-i="${i}" aria-label="Фото ${i+1}"><img src="${g.src}" alt=""></button>`).join('')
+    : `<span class="none">Фото экземпляра пришлём в Telegram по запросу</span>`;
+  room.style.setProperty('--tone',b.tone); room.style.setProperty('--tone-ink',b.toneInk); room.style.setProperty('--tone-accent',b.toneAccent);
+  $('roomTag').textContent=b.tag; $('roomTitle').textContent=b.title; $('roomAuthor').textContent=b.author;
+  $('roomBadges').innerHTML=badgesHTML(b);
+  $('roomBlurb').textContent=b.blurb; $('roomPrice').textContent=b.price;
+  $('roomOld').textContent=b.oldPrice; $('roomStock').textContent=b.stock;
+  $('roomAvito').href=b.avito;
+  syncRoomCart();
+  room.classList.remove('show','opened','closing','flying');
+  const token=openToken=(openToken||0)+1;
+  const im=bk.querySelector('.b-front img');
+  const ready = im && im.decode ? Promise.race([im.decode().catch(()=>{}), new Promise(r=>setTimeout(r,400))]) : Promise.resolve();
+  ready.then(()=>{
+    if(token!==openToken) return;
+    room.hidden=false; document.body.style.overflow='hidden';
+    void room.offsetWidth;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(token===openToken) room.classList.add('show') }));
+    timers.push(setTimeout(()=>{ if(token===openToken) room.classList.add('opened') },950));
+    $('close').focus({preventScroll:true});
+  });
+}
+let openToken=0;
+function closeRoom(){
+  if(room.hidden || room.classList.contains('closing') || room.classList.contains('flying')) return;
+  timers.forEach(clearTimeout); timers=[]; openToken++;
+  const bk=stage.querySelector('.book');
+  const wasOpen=room.classList.contains('opened');
+  room.classList.add('closing');
+  // 1) обложка захлопывается вместе со всеми перевёрнутыми листами, 2) книга улетает на полку
+  if(flip>0){ flip=0; layoutLeaves() }
+  room.classList.remove('opened');
+  const fly = wasOpen ? 780 : 0;
+  timers.push(setTimeout(()=>{
+    room.classList.add('flying'); room.classList.remove('closing');
+    const target=lastFocus && lastFocus.querySelector && lastFocus.querySelector('.book');
+    if(bk && target){
+      const a=bk.getBoundingClientRect(), t=target.getBoundingClientRect();
+      const sc=t.height/a.height;
+      bk.style.transition='transform .62s cubic-bezier(.45,0,.2,1), opacity .2s ease .5s';
+      bk.style.transform=`translate3d(${(t.left+t.width/2)-(a.left+a.width/2)}px,${(t.top+t.height/2)-(a.top+a.height/2)}px,0) scale(${sc.toFixed(3)}) rotateY(32deg) rotateX(2deg)`;
+      bk.style.opacity='0';
+    }
+    room.classList.remove('show');
+  }, fly));
+  timers.push(setTimeout(()=>{
+    room.hidden=true; room.classList.remove('show','opened','closing','flying');
+    stage.innerHTML=''; document.body.style.overflow=''; current=null;
+    lastFocus&&lastFocus.focus({preventScroll:true});
+  }, fly+700));
+}
+$('close').addEventListener('click',closeRoom);
+room.querySelector('.room-bg').addEventListener('click',closeRoom);
+room.addEventListener('keydown',e=>{ if(!$('peek').hidden) return; if(e.key==='Escape') closeRoom(); if(e.key==='ArrowRight') turn(1); if(e.key==='ArrowLeft') turn(-1) });
+$('roomCart').addEventListener('click',()=>toggleCart(current.id));
+$('pgPrev').addEventListener('click',()=>turn(-1));
+$('pgNext').addEventListener('click',()=>turn(1));
+$('strip').addEventListener('click',e=>{ const btn=e.target.closest('button'); if(btn) openPeek(current, +btn.dataset.i) });
+// клик по правой половине разворота — дальше, по левой — назад
+stage.addEventListener('click',e=>{
+  if(!room.classList.contains('opened')) return;
+  if(e.target.closest('button')) return;
+  const bk=stage.querySelector('.book'); const r=bk.getBoundingClientRect();
+  turn(e.clientX < r.left + r.width*0.5 ? -1 : 1);
+});
+
+// ——— страницы внутри книги ———
+let leaves=[], flip=0;
+const PORN='<svg class="orn" viewBox="0 0 60 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 10h20M38 10h20"/><path d="M30 3l7 7-7 7-7-7z"/><circle cx="30" cy="10" r="2"/></svg>';
+function pageList(b){
+  const P=[];
+  P.push(`<span class="k">Аннотация</span><h5>${b.title}</h5><p>${b.blurb}</p>`);
+  P.push(`<span class="k">Коротко</span><ul>${b.facts.map(f=>`<li>${f}</li>`).join('')}</ul>`);
+  if(b.toc) P.push(`<span class="k">Содержание · по оригиналу</span><ol>${b.toc.map(t=>`<li>${t}</li>`).join('')}</ol>`);
+  return P;
+}
+function pageHTML(c,side,num){
+  if(c==null) return `<div class="pg ${side} cn">${PORN}<span class="k">Сахаф</span></div>`;
+  if(c.ph) return `<div class="pg ${side} ph"><img src="${c.ph.src}" alt="${c.ph.cap}" draggable="false"><span>${c.ph.cap}</span><i class="n">${num}</i></div>`;
+  return `<div class="pg ${side}">${c}<i class="n">${num}</i></div>`;
+}
+function buildLeaves(b,bk){
+  const title=bk.querySelector('.b-page'); const titleHTML=title.innerHTML;
+  const P=pageList(b);
+  // чётное число страниц дало бы пустую правую страницу в конце —
+  // тогда выходные данные встают на форзац, напротив титула
+  if(P.length%2===1){
+    const spec=P.shift();
+    const ins=bk.querySelector('.b-inside');
+    ins.style.background='var(--paper)';
+    ins.innerHTML=`<div class="pg" style="backface-visibility:visible;box-shadow:inset -12px 0 18px -10px rgba(0,0,0,.28)">${spec}</div>`;
+  }
+  const S=[{title:true}, ...P];
+  const n=Math.floor(S.length/2); leaves=[]; flip=0;
+  for(let i=0;i<n;i++){
+    const lf=document.createElement('div'); lf.className='lf';
+    const fr=S[2*i], back=S[2*i+1];
+    lf.innerHTML = (fr.title?`<div class="pg fr cn">${titleHTML}</div>`:pageHTML(fr,'fr',2*i+1)) + pageHTML(back,'bk',2*i+2);
+    bk.querySelector('.b-cover').before(lf); leaves.push(lf);
+  }
+  // последняя правая страница лежит под всеми листами
+  const last=S[S.length-1];
+  if(S.length%2===1 && !last.title){ title.className='f b-page pg fr'; title.innerHTML=`${last}<i class="n">${S.length}</i>`; title.style.cssText+='align-items:stretch;justify-content:flex-start;text-align:left;top:1.2%;bottom:1.2%;left:0;right:3px;inset:auto;' ; title.style.top='1.2%'; title.style.bottom='1.2%'; title.style.left='0'; title.style.right='3px' }
+  title.style.transform=`translateZ(calc(var(--d) / 2 - ${3+n*1.5}px))`;
+  layoutLeaves();
+}
+function layoutLeaves(){
+  leaves.forEach((lf,k)=>{
+    // перевёрнутые листы ложатся выше обложки и друг на друга по порядку — без просвечивания у корешка
+    lf.style.setProperty('--z', k<flip ? `calc(var(--d) / 2 + ${2+k*2.5}px)` : `calc(var(--d) / 2 - ${1.5+k*1.5}px)`);
+    lf.style.setProperty('--r', k<flip ? `-${(175 - (k+1)*1.2).toFixed(1)}deg` : '0deg');
+    lf.style.zIndex = k<flip ? k : leaves.length-k;
+  });
+  const total=leaves.length;
+  $('pgPrev').disabled=flip===0; $('pgNext').disabled=flip===total;
+  $('pgDots').innerHTML = Array.from({length:total+1},(_,i)=>`<i class="${i===flip?'on':''}"></i>`).join('');
+}
+function turn(d){ const nf=Math.max(0,Math.min(leaves.length,flip+d)); if(nf===flip) return; flip=nf; layoutLeaves() }
+
+
+// ——— заглянуть внутрь ———
+let pages=[], pi=0;
+function buildPages(b){
+  return (b.gallery||[]).map(g=>({kind:'img',src:g.src,cap:g.cap}));
+}
+function renderLeaf(dir){
+  const pg=pages[pi], b=current, box=$('peekLeaf');
+  let h='';
+  if(pg.kind==='cover') h=`<figure class="leaf ${dir<0?'back':''}" style="margin:0"><div class="cov">${b.img?`<img src="${b.img}" alt="Обложка «${b.title}»" style="width:100%;height:100%;object-fit:cover;max-height:none;border-radius:2px">`:COVERS[b.id]()}</div><figcaption>${pg.cap}</figcaption></figure>`;
+  else if(pg.kind==='about') h=`<div class="leaf ${dir<0?'back':''}"><div class="sheet"><span class="eyebrow">О книге</span><h4>${b.title}</h4><p>${b.blurb}</p><ul>${b.facts.map(f=>`<li>${f}</li>`).join('')}</ul>${b.specs?`<dl class="specs">${b.specs.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''}${b.toc?`<span class="eyebrow">Содержание (по оригиналу)</span><ol class="toc">${b.toc.map(t=>`<li>${t}</li>`).join('')}</ol>`:''}<p class="soon">${b.gallery&&b.gallery.length?'Дальше: живые фото экземпляра.':'Фото разворотов добавим скоро. Попросите в Telegram, пришлём прямо сейчас.'}</p></div></div>`;
+  else h=`<figure class="leaf ${dir<0?'back':''}" style="margin:0"><img src="${pg.src}" alt="${b.title}, фото ${pi+1}"></figure>`;
+  box.innerHTML=h;
+  $('peekCount').textContent=`${pi+1} из ${pages.length}`;
+  $('peekPrev').disabled=pi===0; $('peekNext').disabled=pi===pages.length-1;
+  [...$('peekDots').children].forEach((d,i)=>d.setAttribute('aria-current',i===pi));
+}
+function openPeek(b,start){
+  pages=buildPages(b); pi=start||0; if(!pages.length) return;
+  $('peekTitle').textContent=b.title;
+  $('peekDots').innerHTML=pages.map((p,i)=>`<button type="button" aria-label="Страница ${i+1}">${p.kind==='cover'?coverHTML(b):p.kind==='about'?'<span class="t">О книге</span>':`<img src="${p.src}" alt="">`}</button>`).join('');
+  [...$('peekDots').children].forEach((d,i)=>d.addEventListener('click',()=>go(i)));
+  $('peek').hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>$('peek').classList.add('show')));
+  renderLeaf(1); $('peekClose').focus({preventScroll:true});
+}
+function go(i){ if(i<0||i>=pages.length||i===pi)return; const d=i>pi?1:-1; pi=i; renderLeaf(d) }
+function closePeek(){ $('peek').classList.remove('show'); setTimeout(()=>{ $('peek').hidden=true; $('close').focus({preventScroll:true}) },300) }
+$('peekPrev').addEventListener('click',()=>go(pi-1));
+$('peekNext').addEventListener('click',()=>go(pi+1));
+$('peekClose').addEventListener('click',closePeek);
+$('peek').addEventListener('keydown',e=>{ if(e.key==='Escape'){e.stopPropagation();closePeek()} if(e.key==='ArrowRight')go(pi+1); if(e.key==='ArrowLeft')go(pi-1) });
+let sx0=null;
+$('peekView').addEventListener('pointerdown',e=>sx0=e.clientX);
+$('peekView').addEventListener('pointerup',e=>{ if(sx0==null)return; const dx=e.clientX-sx0; sx0=null; if(Math.abs(dx)>40) go(pi+(dx<0?1:-1)); else if(!e.target.closest('img,button')) closePeek() });
+$('peek').addEventListener('click',e=>{ if(e.target.id==='peek' || e.target.classList.contains('peek-head') || e.target.id==='peekDots') closePeek() });
+
+renderCart();
+</script>
+</body>
+</html>
