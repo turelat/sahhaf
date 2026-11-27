@@ -733,7 +733,8 @@ function closeRoom(){
 }
 $('close').addEventListener('click',closeRoom);
 room.querySelector('.room-bg').addEventListener('click',closeRoom);
-room.addEventListener('keydown',e=>{ if(!$('peek').hidden) return; if(e.key==='Escape') closeRoom(); if(e.key==='ArrowRight') turn(1); if(e.key==='ArrowLeft') turn(-1) });
+// клавиши работают, куда бы ни ушёл фокус после клика по странице
+document.addEventListener('keydown',e=>{ if(room.hidden || !$('peek').hidden || !$('gate').hidden || !$('drawer').hidden) return; if(e.key==='Escape') closeRoom(); if(e.key==='ArrowRight') turn(1); if(e.key==='ArrowLeft') turn(-1) });
 $('roomCart').addEventListener('click',()=>toggleCart(current.id));
 $('pgPrev').addEventListener('click',()=>turn(-1));
 $('pgNext').addEventListener('click',()=>turn(1));
